@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Presensi Karyawan</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: #e8eaf0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 20px 10px;
+}
+.phone {
+  width: 390px;
+  background: #f5f7fa;
+  border-radius: 40px;
+  border: 8px solid #1a1a2e;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  overflow: hidden;
+  min-height: 800px;
+  display: flex;
+  flex-direction: column;
+}
+.status-bar {
+  background: #1565C0;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 8px 20px;
+  display: flex;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.screen { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.page { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.page.active { display: flex; }
+
+/* ===== LOGIN ===== */
+.login-wrap {
+  flex: 1;
+  background: linear-gradient(160deg, #1565C0 0%, #1976D2 50%, #283593 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 28px;
+  gap: 0;
+}
+.login-logo {
+  width: 80px; height: 80px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px;
+  margin-bottom: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+.login-title { font-size: 22px; font-weight: 800; color: white; margin-bottom: 4px; }
+.login-sub { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 32px; text-align: center; }
+.login-card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px 22px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+.login-card h3 { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 18px; }
+.input-group { margin-bottom: 14px; }
+.input-group label { font-size: 12px; color: #777; font-weight: 600; display: block; margin-bottom: 6px; }
+.input-group input {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid #e0e0e0; border-radius: 10px;
+  font-size: 14px; color: #1a1a2e; outline: none;
+  transition: border 0.2s;
+  font-family: inherit;
+}
+.input-group input:focus { border-color: #1565C0; }
+.input-wrap { position: relative; }
+.input-wrap input { padding-right: 40px; }
+.toggle-pass {
+  position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  font-size: 16px; color: #999;
+}
+.login-btn {
+  width: 100%; padding: 14px;
+  background: #1565C0; color: white;
+  border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; margin-top: 6px;
+  transition: background 0.2s;
+}
+.login-btn:hover { background: #0D47A1; }
+.login-btn:active { transform: scale(0.98); }
+.login-error {
+  background: #FFEBEE; color: #C62828;
+  border-radius: 8px; padding: 10px 12px;
+  font-size: 12px; font-weight: 600;
+  margin-bottom: 12px; display: none;
+  text-align: center;
+}
+.login-hint {
+  margin-top: 18px; text-align: center;
+  font-size: 11px; color: #aaa;
+}
+.login-hint b { color: #1565C0; }
+.accounts-list { margin-top: 16px; }
+.accounts-list p { font-size: 11px; color: #bbb; margin-bottom: 8px; text-align: center; }
+.acc-chip {
+  display: inline-block; margin: 3px 3px;
+  background: #EEF2FF; color: #3949AB;
+  border-radius: 20px; padding: 5px 12px;
+  font-size: 11px; font-weight: 600;
+  cursor: pointer; border: none;
+  transition: background 0.2s;
+}
+.acc-chip:hover { background: #C5CAE9; }
+
+/* ===== APP HEADER ===== */
+.header {
+  background: linear-gradient(135deg, #1565C0, #1976D2);
+  color: white; padding: 16px 20px 20px; flex-shrink: 0;
+}
+.header-row { display: flex; justify-content: space-between; align-items: center; }
+.header-greeting { font-size: 13px; opacity: 0.85; }
+.header-name { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.header-date { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+.avatar {
+  width: 42px; height: 42px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800;
+  border: 2px solid rgba(255,255,255,0.5);
+  cursor: pointer;
+}
+.header-simple { padding: 18px 20px; }
+.header-simple .title { font-size: 18px; font-weight: 700; }
+.header-simple .sub { font-size: 12px; opacity: 0.8; margin-top: 3px; }
+
+/* ===== SCROLL ===== */
+.scroll { overflow-y: auto; flex: 1; padding-bottom: 10px; }
+
+/* ===== CARDS ===== */
+.card {
+  background: white; border-radius: 16px;
+  padding: 16px; margin: 0 14px 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+.card-title { font-size: 13px; color: #777; font-weight: 600; margin-bottom: 12px; }
+.checkin-card {
+  background: white; border-radius: 16px;
+  margin: -10px 14px 14px; padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+#clock { text-align: center; font-size: 38px; font-weight: 800; color: #1a1a2e; letter-spacing: -1px; }
+#date-str { text-align: center; font-size: 13px; color: #999; margin: 4px 0 16px; }
+#btn-absen {
+  width: 100%; padding: 14px; border-radius: 12px; border: none;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  background: #1565C0; color: white; transition: background 0.3s;
+}
+#btn-absen:disabled { background: #43A047; cursor: default; }
+.pills { display: flex; gap: 10px; margin-top: 14px; }
+.pill { flex: 1; background: #f5f7fa; border-radius: 10px; padding: 10px; text-align: center; }
+.pill-label { font-size: 11px; color: #999; margin-bottom: 3px; }
+.pill-val { font-size: 14px; font-weight: 700; color: #1a1a2e; }
+
+/* ===== STATS ===== */
+.stats-row { display: flex; gap: 10px; margin: 0 14px 14px; }
+.stat-box {
+  flex: 1; background: white; border-radius: 14px;
+  padding: 14px 10px; text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+.stat-ico { font-size: 22px; margin-bottom: 5px; }
+.stat-val { font-size: 20px; font-weight: 800; }
+.stat-lbl { font-size: 10px; color: #999; margin-top: 2px; }
+
+/* ===== MAP ===== */
+.map-box {
+  background: #e8f5e9; border-radius: 12px;
+  height: 95px; position: relative; overflow: hidden;
+  margin-bottom: 10px; border: 1px solid #c8e6c9;
+  display: flex; align-items: center; justify-content: center;
+}
+.map-pin {
+  position: relative; z-index: 2;
+  background: white; padding: 5px 12px;
+  border-radius: 20px; font-size: 12px;
+  color: #2E7D32; font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.map-info { font-size: 12px; color: #555; display: flex; align-items: center; gap: 6px; }
+.loc-status { font-size: 11px; font-weight: 700; margin-top: 5px; }
+
+/* ===== HISTORY ===== */
+.filter-bar {
+  display: flex; gap: 8px; padding: 10px 14px;
+  overflow-x: auto; background: white;
+  border-bottom: 1px solid #eee; flex-shrink: 0;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-btn {
+  padding: 6px 14px; border-radius: 20px; border: none;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; background: #f0f2f5; color: #666;
+  transition: all 0.2s;
+}
+.filter-btn.on { background: #1565C0; color: white; }
+.history-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid #f5f5f5;
+}
+.history-item:last-child { border-bottom: none; }
+.date-box {
+  width: 44px; height: 44px; background: #EEF2FF;
+  border-radius: 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.date-box .d { font-size: 18px; font-weight: 800; color: #1565C0; line-height: 1; }
+.date-box .m { font-size: 9px; color: #7986CB; font-weight: 700; text-transform: uppercase; }
+.h-info { flex: 1; }
+.h-name { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+.h-time { font-size: 11px; color: #999; margin-top: 2px; }
+.badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.b-hadir { background: #E8F5E9; color: #2E7D32; }
+.b-izin { background: #FFF3E0; color: #E65100; }
+.b-alpha { background: #FFEBEE; color: #C62828; }
+.b-terlambat { background: #FFF8E1; color: #F57F17; }
+
+/* ===== REKAP ===== */
+.rekap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rekap-box { background: #f8f9fa; border-radius: 10px; padding: 12px; text-align: center; }
+.rekap-val { font-size: 18px; font-weight: 800; margin: 4px 0 2px; }
+.rekap-lbl { font-size: 11px; color: #888; }
+
+/* ===== LAPORAN ===== */
+.donut-wrap { display: flex; align-items: center; gap: 16px; }
+.legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.leg-label { font-size: 12px; color: #555; flex: 1; }
+.leg-pct { font-size: 12px; font-weight: 700; }
+.bar-chart { display: flex; gap: 8px; align-items: flex-end; height: 90px; padding: 8px 0 0; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar-fill { width: 100%; border-radius: 6px 6px 0 0; }
+.bar-lbl { font-size: 10px; color: #888; font-weight: 600; }
+.hbar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.hbar-lbl { font-size: 11px; color: #666; width: 26px; text-align: right; }
+.hbar-bg { flex: 1; background: #f0f0f0; border-radius: 6px; height: 20px; overflow: hidden; }
+.hbar-fill {
+  height: 100%; background: #1565C0; border-radius: 6px;
+  display: flex; align-items: center; padding-left: 8px;
+  font-size: 10px; color: white; font-weight: 700;
+}
+.export-btns { display: flex; gap: 10px; }
+.export-btns button {
+  flex: 1; padding: 11px; border: none; border-radius: 10px;
+  font-size: 12px; font-weight: 700; cursor: pointer; color: white;
+}
+
+/* ===== PROFILE ===== */
+.prof-header {
+  background: linear-gradient(135deg, #1565C0, #1976D2);
+  color: white; padding: 28px 20px 46px; text-align: center; flex-shrink: 0;
+}
+.prof-avatar {
+  width: 80px; height: 80px; background: rgba(255,255,255,0.25);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 30px; font-weight: 800; margin: 0 auto 10px;
+  border: 3px solid rgba(255,255,255,0.5);
+}
+.prof-name { font-size: 20px; font-weight: 700; }
+.prof-role { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+.prof-card {
+  background: white; border-radius: 16px;
+  margin: -22px 14px 14px; padding: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.prof-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid #f5f5f5;
+}
+.prof-row:last-child { border-bottom: none; }
+.prof-ico { font-size: 18px; width: 24px; text-align: center; }
+.prof-lbl { font-size: 11px; color: #999; }
+.prof-val { font-size: 14px; font-weight: 600; color: #1a1a2e; margin-top: 1px; }
+.menu-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 0; border-bottom: 1px solid #f5f5f5; cursor: pointer;
+}
+.menu-row:last-child { border-bottom: none; }
+.menu-row span.lbl { font-size: 14px; color: #1a1a2e; flex: 1; }
+.menu-row span.arr { color: #ccc; font-size: 18px; }
+.logout-btn {
+  width: 100%; padding: 13px; background: #FFEBEE;
+  color: #C62828; border: none; border-radius: 12px;
+  font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 6px;
+}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  display: flex; background: white;
+  border-top: 1px solid #e0e0e0; flex-shrink: 0;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; padding: 10px 0 8px;
+  background: none; border: none; cursor: pointer;
+  font-size: 10px; color: #999; gap: 3px; transition: color 0.2s;
+}
+.nav-btn.active { color: #1565C0; }
+.nav-ico { font-size: 20px; }
+.section-lbl { font-size: 14px; font-weight: 700; color: #1a1a2e; margin: 4px 14px 8px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span id="status-time">09:41</span>
+    <span>📶 WiFi 🔋 85%</span>
+  </div>
+
+  <div class="screen">
+
+    <!-- ===== LOGIN ===== -->
+    <div class="page active" id="page-login">
+      <div class="login-wrap">
+        <div class="login-logo">📋</div>
+        <div class="login-title">PresensiKu</div>
+        <div class="login-sub">Sistem Presensi Karyawan Digital<br>PT. Teknologi Maju Bersama</div>
+
+        <div class="login-card">
+          <h3>Masuk ke Akun Anda</h3>
+          <div class="login-error" id="login-error">❌ Username atau password salah!</div>
+          <div class="input-group">
+            <label>Username / ID Karyawan</label>
+            <input type="text" id="inp-user" placeholder="Contoh: EMP001" onkeydown="if(event.key==='Enter') doLogin()">
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <div class="input-wrap">
+              <input type="password" id="inp-pass" placeholder="Masukkan password" onkeydown="if(event.key==='Enter') doLogin()">
+              <button class="toggle-pass" onclick="togglePass()">👁️</button>
+            </div>
+          </div>
+          <button class="login-btn" onclick="doLogin()">🔐 Masuk</button>
+          <div class="login-hint">Lupa password? Hubungi <b>Admin HR</b></div>
+        </div>
+
+        <div class="accounts-list">
+          <p>— Akun Demo (klik untuk isi otomatis) —</p>
+          <div style="text-align:center">
+            <button class="acc-chip" onclick="fillLogin('EMP001','pass123')">EMP001 · Ahmad Fauzi</button>
+            <button class="acc-chip" onclick="fillLogin('EMP002','pass456')">EMP002 · Budi Santoso</button>
+            <button class="acc-chip" onclick="fillLogin('EMP003','pass789')">EMP003 · Citra Dewi</button>
+            <button class="acc-chip" onclick="fillLogin('ADMIN','admin123')">ADMIN · HR Manager</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BERANDA ===== -->
+    <div class="page" id="page-home">
+      <div class="header">
+        <div class="header-row">
+          <div>
+            <div class="header-greeting">👋 Selamat Datang,</div>
+            <div class="header-name" id="hdr-name">Ahmad Fauzi</div>
+            <div class="header-date" id="header-date">Minggu, 22 Maret 2026</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:22px;cursor:pointer;position:relative">
+              🔔
+              <span style="position:absolute;top:-4px;right:-4px;background:#E53935;color:white;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:800">2</span>
+            </span>
+            <div class="avatar" id="hdr-avatar" onclick="goPage('profil')">AF</div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="checkin-card">
+          <div id="clock">09:41:00</div>
+          <div id="date-str">Minggu, 22 Maret 2026</div>
+          <button id="btn-absen" onclick="handleAbsen()">📍&nbsp; Check In Sekarang</button>
+          <div class="pills">
+            <div class="pill"><div class="pill-label">Jam Masuk</div><div class="pill-val" id="pill-masuk">--:--</div></div>
+            <div class="pill"><div class="pill-label">Jam Keluar</div><div class="pill-val" id="pill-keluar">--:--</div></div>
+            <div class="pill"><div class="pill-label">Total Jam</div><div class="pill-val" id="pill-total">--</div></div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-ico">✅</div><div class="stat-val" id="stat-hadir" style="color:#1565C0">18</div><div class="stat-lbl">Hadir</div></div>
+          <div class="stat-box"><div class="stat-ico">⏰</div><div class="stat-val" id="stat-terlambat" style="color:#FFA000">2</div><div class="stat-lbl">Terlambat</div></div>
+          <div class="stat-box"><div class="stat-ico">📋</div><div class="stat-val" id="stat-izin" style="color:#8E24AA">1</div><div class="stat-lbl">Izin</div></div>
+          <div class="stat-box"><div class="stat-ico">❌</div><div class="stat-val" id="stat-alpha" style="color:#E53935">1</div><div class="stat-lbl">Alpha</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📍 Lokasi Kantor</div>
+          <div class="map-box">
+            <svg style="position:absolute;top:0;left:0;width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+              <line x1="0" y1="24" x2="100%" y2="24" stroke="#c8e6c9" stroke-width="1"/>
+              <line x1="0" y1="48" x2="100%" y2="48" stroke="#c8e6c9" stroke-width="1"/>
+              <line x1="0" y1="72" x2="100%" y2="72" stroke="#c8e6c9" stroke-width="1"/>
+              <line x1="50" y1="0" x2="50" y2="100%" stroke="#c8e6c9" stroke-width="1"/>
+              <line x1="130" y1="0" x2="130" y2="100%" stroke="#c8e6c9" stroke-width="1"/>
+              <line x1="210" y1="0" x2="210" y2="100%" stroke="#c8e6c9" stroke-width="1"/>
+              <line x1="290" y1="0" x2="290" y2="100%" stroke="#c8e6c9" stroke-width="1"/>
+              <circle cx="50%" cy="50%" r="8" fill="#1565C0"/>
+              <circle cx="50%" cy="50%" r="18" fill="none" stroke="#1565C0" stroke-width="2" opacity="0.4"/>
+            </svg>
+            <div class="map-pin">📍 Harasa Coffee & Eatery</div>
+          </div>
+          <div class="map-info">🏢 Ruko Megah, Jl. Aryana Karawaci Blok KK No.29 Curug, Banten 15810</div>
+          <div class="loc-status" id="loc-status" style="color:#E53935">⚠️ Harap berada di area kantor untuk presensi</div>
+        </div>
+
+        <div class="section-lbl">Riwayat Terbaru</div>
+        <div class="card" id="home-history" style="padding-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- ===== RIWAYAT ===== -->
+    <div class="page" id="page-riwayat">
+      <div class="header header-simple">
+        <div class="title">Riwayat Presensi</div>
+        <div class="sub">Maret 2025</div>
+      </div>
+      <div class="filter-bar" id="filter-bar"></div>
+      <div class="scroll">
+        <div class="card" id="history-list" style="padding-top:8px"></div>
+        <div class="card">
+          <div class="card-title">Rekap Bulan Ini</div>
+          <div class="rekap-grid">
+            <div class="rekap-box"><div class="rekap-val" style="color:#1565C0" id="rek-hadir">18 hari</div><div class="rekap-lbl">Total Hadir</div></div>
+            <div class="rekap-box"><div class="rekap-val" style="color:#FFA000" id="rek-terlambat">2 hari</div><div class="rekap-lbl">Terlambat</div></div>
+            <div class="rekap-box"><div class="rekap-val" style="color:#8E24AA" id="rek-izin">1 hari</div><div class="rekap-lbl">Izin</div></div>
+            <div class="rekap-box"><div class="rekap-val" style="color:#E53935" id="rek-alpha">1 hari</div><div class="rekap-lbl">Alpha</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LAPORAN ===== -->
+    <div class="page" id="page-laporan">
+      <div class="header header-simple">
+        <div class="title">Laporan & Statistik</div>
+        <div class="sub">Maret 2025</div>
+      </div>
+      <div class="scroll" style="padding-top:12px">
+        <div class="card">
+          <div class="card-title">Persentase Kehadiran Bulan Ini</div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 90 90" width="90" height="90" style="flex-shrink:0">
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#f0f0f0" stroke-width="10"/>
+              <text x="45" y="42" text-anchor="middle" font-size="16" font-weight="800" fill="#1a1a2e">0%</text>
+              <text x="45" y="56" text-anchor="middle" font-size="9" fill="#999">Hadir</text>
+            </svg>
+            <div style="flex:1">
+              <div class="legend-row"><div class="dot" style="background:#1565C0"></div><span class="leg-label">Hadir</span><span class="leg-pct" style="color:#1565C0">0%</span></div>
+              <div class="legend-row"><div class="dot" style="background:#FFA000"></div><span class="leg-label">Terlambat</span><span class="leg-pct" style="color:#FFA000">0%</span></div>
+              <div class="legend-row"><div class="dot" style="background:#8E24AA"></div><span class="leg-label">Izin</span><span class="leg-pct" style="color:#8E24AA">0%</span></div>
+              <div class="legend-row"><div class="dot" style="background:#E53935"></div><span class="leg-label">Alpha</span><span class="leg-pct" style="color:#E53935">0%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Kehadiran per Hari (Minggu Ini)</div>
+          <div style="text-align:center;padding:24px 16px;color:#bbb;font-size:13px">
+            <div style="font-size:32px;margin-bottom:8px">📊</div>
+            Belum ada data kehadiran minggu ini
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Trend Kehadiran Bulanan</div>
+          <div style="text-align:center;padding:24px 16px;color:#bbb;font-size:13px">
+            <div style="font-size:32px;margin-bottom:8px">📈</div>
+            Belum ada data trend bulanan
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:28px;margin-bottom:8px">📊</div>
+          <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:4px">Export Laporan</div>
+          <div style="font-size:12px;color:#888;margin-bottom:14px">Unduh laporan presensi dalam format PDF atau Excel</div>
+          <div class="export-btns">
+            <button style="background:#E53935" onclick="alert('Mengunduh PDF...')">📄 PDF</button>
+            <button style="background:#1565C0" onclick="alert('Mengunduh Excel...')">📊 Excel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROFIL ===== -->
+    <div class="page" id="page-profil">
+      <div class="prof-header">
+        <div class="prof-avatar" id="prof-avatar">AF</div>
+        <div class="prof-name" id="prof-name">Ahmad Fauzi</div>
+        <div class="prof-role" id="prof-role">Staff IT &middot; ID: EMP001</div>
+      </div>
+      <div class="scroll">
+        <div class="prof-card" id="prof-detail"></div>
+        <div class="card">
+          <div class="card-title">Statistik Bulan Ini</div>
+          <div class="rekap-grid">
+            <div class="rekap-box"><div class="rekap-val" style="color:#1565C0" id="ps-hadir">18</div><div class="rekap-lbl">Hari Hadir</div></div>
+            <div class="rekap-box"><div class="rekap-val" style="color:#8E24AA">9j 2m</div><div class="rekap-lbl">Rata-rata Jam</div></div>
+            <div class="rekap-box"><div class="rekap-val" style="color:#43A047">82%</div><div class="rekap-lbl">Persentase</div></div>
+            <div class="rekap-box"><div class="rekap-val" style="color:#FFA000" id="ps-terlambat">2</div><div class="rekap-lbl">Terlambat</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="menu-row"><span style="font-size:18px">🔒</span><span class="lbl">Ubah Password</span><span class="arr">›</span></div>
+          <div class="menu-row"><span style="font-size:18px">🔔</span><span class="lbl">Pengaturan Notifikasi</span><span class="arr">›</span></div>
+          <div class="menu-row"><span style="font-size:18px">🌙</span><span class="lbl">Mode Gelap</span><span class="arr">›</span></div>
+          <div class="menu-row" style="border-bottom:none"><span style="font-size:18px">📲</span><span class="lbl">Versi Aplikasi v1.0.3</span></div>
+        </div>
+        <div style="margin:0 14px 24px">
+          <button class="logout-btn" onclick="doLogout()">🚪 Keluar Akun</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end screen -->
+
+  <!-- Bottom Nav (hidden saat login) -->
+  <div class="bottom-nav" id="bottom-nav" style="display:none">
+    <button class="nav-btn active" id="nav-home" onclick="goPage('home')"><span class="nav-ico">🏠</span><span>Beranda</span></button>
+    <button class="nav-btn" id="nav-riwayat" onclick="goPage('riwayat')"><span class="nav-ico">📅</span><span>Riwayat</span></button>
+    <button class="nav-btn" id="nav-laporan" onclick="goPage('laporan')"><span class="nav-ico">📊</span><span>Laporan</span></button>
+    <button class="nav-btn" id="nav-profil" onclick="goPage('profil')"><span class="nav-ico">👤</span><span>Profil</span></button>
+  </div>
+</div>
+
+<script>
+// ===== DATA AKUN + HISTORY PER KARYAWAN =====
+var ACCOUNTS = {
+  'EMP001': {
+    password:'pass123', nama:'Ahmad Fauzi', inisial:'AF',
+    jabatan:'Staff IT', dept:'Teknologi Informasi', id:'EMP-2023-042',
+    history: []
+  },
+  'EMP002': {
+    password:'pass456', nama:'Budi Santoso', inisial:'BS',
+    jabatan:'Staff Keuangan', dept:'Keuangan & Akuntansi', id:'EMP-2022-015',
+    history: []
+  },
+  'EMP003': {
+    password:'pass789', nama:'Citra Dewi', inisial:'CD',
+    jabatan:'Staff Marketing', dept:'Marketing & Sales', id:'EMP-2021-007',
+    history: []
+  },
+  'ADMIN': {
+    password:'admin123', nama:'Rina Wulandari', inisial:'RW',
+    jabatan:'HR Manager', dept:'Human Resources', id:'EMP-2019-001',
+    history: []
+  },
+};
+
+var DAYS   = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+var MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var history_data = [];
+
+var currentUser  = null;
+var absenState   = 0;
+var currentFilter = 'semua';
+
+// ===== CLOCK =====
+function updateClock() {
+  var now = new Date();
+  var h = String(now.getHours()).padStart(2,'0');
+  var m = String(now.getMinutes()).padStart(2,'0');
+  var s = String(now.getSeconds()).padStart(2,'0');
+  var dateStr = DAYS[now.getDay()]+', '+now.getDate()+' '+MONTHS[now.getMonth()]+' '+now.getFullYear();
+  var c = document.getElementById('clock');
+  var d = document.getElementById('date-str');
+  var hd = document.getElementById('header-date');
+  var st = document.getElementById('status-time');
+  if(c)  c.textContent  = h+':'+m+':'+s;
+  if(d)  d.textContent  = dateStr;
+  if(hd) hd.textContent = dateStr;
+  if(st) st.textContent = h+':'+m;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ===== LOGIN =====
+function fillLogin(u, p) {
+  document.getElementById('inp-user').value = u;
+  document.getElementById('inp-pass').value = p;
+}
+
+function togglePass() {
+  var inp = document.getElementById('inp-pass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function doLogin() {
+  var u = document.getElementById('inp-user').value.trim().toUpperCase();
+  var p = document.getElementById('inp-pass').value;
+  var errEl = document.getElementById('login-error');
+
+  if(!u || !p) { errEl.textContent = '⚠️ Username dan password wajib diisi!'; errEl.style.display='block'; return; }
+
+  var acc = ACCOUNTS[u];
+  if(!acc || acc.password !== p) {
+    errEl.textContent = '❌ Username atau password salah!';
+    errEl.style.display = 'block';
+    document.getElementById('inp-pass').value = '';
+    return;
+  }
+
+  errEl.style.display = 'none';
+  currentUser  = Object.assign({ username: u }, acc);
+  history_data = acc.history || [];
+  absenState   = 0;
+
+  // Hitung statistik otomatis dari history
+  var hadir     = history_data.filter(function(h){ return h.status==='hadir'; }).length;
+  var terlambat = history_data.filter(function(h){ return h.status==='terlambat'; }).length;
+  var izin      = history_data.filter(function(h){ return h.status==='izin'; }).length;
+  var alpha     = history_data.filter(function(h){ return h.status==='alpha'; }).length;
+
+  // Update UI dengan data user
+  document.getElementById('hdr-name').textContent    = currentUser.nama;
+  document.getElementById('hdr-avatar').textContent  = currentUser.inisial;
+  document.getElementById('prof-avatar').textContent = currentUser.inisial;
+  document.getElementById('prof-name').textContent   = currentUser.nama;
+  document.getElementById('prof-role').textContent   = currentUser.jabatan + ' · ID: ' + currentUser.id;
+  document.getElementById('stat-hadir').textContent     = hadir;
+  document.getElementById('stat-terlambat').textContent = terlambat;
+  document.getElementById('stat-izin').textContent      = izin;
+  document.getElementById('stat-alpha').textContent     = alpha;
+  document.getElementById('rek-hadir').textContent      = hadir + ' hari';
+  document.getElementById('rek-terlambat').textContent  = terlambat + ' hari';
+  document.getElementById('rek-izin').textContent       = izin + ' hari';
+  document.getElementById('rek-alpha').textContent      = alpha + ' hari';
+  document.getElementById('ps-hadir').textContent       = hadir;
+  document.getElementById('ps-terlambat').textContent   = terlambat;
+
+  // Reset absen
+  document.getElementById('pill-masuk').textContent  = '--:--';
+  document.getElementById('pill-masuk').style.color  = '#1a1a2e';
+  document.getElementById('pill-keluar').textContent = '--:--';
+  document.getElementById('pill-keluar').style.color = '#1a1a2e';
+  document.getElementById('pill-total').textContent  = '--';
+  document.getElementById('pill-total').style.color  = '#1a1a2e';
+  var btn = document.getElementById('btn-absen');
+  btn.textContent = '📍\u00A0 Check In Sekarang';
+  btn.style.background = '#1565C0';
+  btn.disabled = false;
+  document.getElementById('loc-status').textContent = '⚠️ Harap berada di area kantor untuk presensi';
+  document.getElementById('loc-status').style.color = '#E53935';
+
+  // Profil detail
+  document.getElementById('prof-detail').innerHTML =
+    row('🪪','ID Karyawan', currentUser.id) +
+    row('💼','Jabatan', currentUser.jabatan);
+
+  document.getElementById('bottom-nav').style.display = 'flex';
+  renderHomeHistory();
+  goPage('home');
+}
+
+function row(ico, lbl, val) {
+  return '<div class="prof-row"><span class="prof-ico">'+ico+'</span><div><div class="prof-lbl">'+lbl+'</div><div class="prof-val">'+val+'</div></div></div>';
+}
+
+function doLogout() {
+  if(!confirm('Yakin ingin keluar?')) return;
+  currentUser = null;
+  document.getElementById('inp-user').value = '';
+  document.getElementById('inp-pass').value = '';
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('bottom-nav').style.display = 'none';
+  var pages = ['home','riwayat','laporan','profil'];
+  pages.forEach(function(p){ document.getElementById('page-'+p).classList.remove('active'); });
+  document.getElementById('page-login').classList.add('active');
+}
+
+// ===== ABSEN =====
+function handleAbsen() {
+  var btn = document.getElementById('btn-absen');
+  var now = new Date();
+  var h = String(now.getHours()).padStart(2,'0');
+  var m = String(now.getMinutes()).padStart(2,'0');
+  if(absenState === 0) {
+    absenState = 1;
+    document.getElementById('pill-masuk').textContent = h+':'+m;
+    document.getElementById('pill-masuk').style.color = '#43A047';
+    btn.textContent = '🚪\u00A0 Check Out Sekarang';
+    btn.style.background = '#E53935';
+    document.getElementById('loc-status').textContent = '✅ Dalam radius lokasi (23m)';
+    document.getElementById('loc-status').style.color = '#43A047';
+    alert('✅ Check In berhasil!\nKaryawan: '+currentUser.nama+'\nJam: '+h+':'+m);
+  } else if(absenState === 1) {
+    absenState = 2;
+    document.getElementById('pill-keluar').textContent = h+':'+m;
+    document.getElementById('pill-keluar').style.color = '#E53935';
+    document.getElementById('pill-total').textContent = '9j 3m';
+    document.getElementById('pill-total').style.color = '#1565C0';
+    btn.textContent = '✅  Presensi Hari Ini Selesai';
+    btn.style.background = '#43A047';
+    btn.disabled = true;
+    alert('✅ Check Out berhasil!\nKaryawan: '+currentUser.nama+'\nJam: '+h+':'+m+'\nTotal: 9 jam 3 menit');
+  }
+}
+
+// ===== RENDER HISTORY =====
+function renderItem(item) {
+  var lbl = {hadir:'Hadir',izin:'Izin',alpha:'Alpha',terlambat:'Terlambat'}[item.status];
+  return '<div class="history-item">'+
+    '<div class="date-box"><div class="d">'+item.day+'</div><div class="m">'+item.month+'</div></div>'+
+    '<div class="h-info"><div class="h-name">'+item.nama+'</div><div class="h-time">Masuk: '+item.masuk+' &middot; Keluar: '+item.keluar+'</div></div>'+
+    '<span class="badge b-'+item.status+'">'+lbl+'</span></div>';
+}
+function renderHomeHistory() {
+  var el = document.getElementById('home-history');
+  if(!el) return;
+  var data = history_data.slice(0,3);
+  el.innerHTML = data.length ? data.map(renderItem).join('') : '<div style="text-align:center;padding:24px 16px;color:#bbb;font-size:13px"><div style="font-size:32px;margin-bottom:8px">📭</div>Belum ada riwayat presensi</div>';
+}
+function renderFilterBar() {
+  var bar = document.getElementById('filter-bar');
+  if(!bar) return;
+  ['semua','hadir','terlambat','izin','alpha'].forEach(function(f){
+    var btn = document.createElement('button');
+    btn.className = 'filter-btn' + (currentFilter===f?' on':'');
+    btn.textContent = f.charAt(0).toUpperCase()+f.slice(1);
+    btn.onclick = function(){ currentFilter=f; renderFilterBar(); renderHistoryList(); };
+    bar.appendChild(btn);
+  });
+}
+function renderHistoryList() {
+  var el = document.getElementById('history-list');
+  if(!el) return;
+  var data = currentFilter==='semua' ? history_data : history_data.filter(function(h){ return h.status===currentFilter; });
+  el.innerHTML = data.length ? data.map(renderItem).join('') : '<div style="text-align:center;padding:24px 16px;color:#bbb;font-size:13px"><div style="font-size:32px;margin-bottom:8px">📭</div>Belum ada riwayat presensi</div>';
+}
+
+// ===== NAVIGATION =====
+function goPage(name) {
+  ['home','riwayat','laporan','profil','login'].forEach(function(p){
+    document.getElementById('page-'+p).classList.remove('active');
+    var nav = document.getElementById('nav-'+p);
+    if(nav) nav.classList.remove('active');
+  });
+  document.getElementById('page-'+name).classList.add('active');
+  var nav = document.getElementById('nav-'+name);
+  if(nav) nav.classList.add('active');
+  if(name==='riwayat') {
+    document.getElementById('filter-bar').innerHTML='';
+    renderFilterBar();
+    renderHistoryList();
+  }
+}
+</script>
+</body>
+</html>
